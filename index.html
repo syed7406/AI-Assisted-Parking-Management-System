@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Parking Management System v5.0 - Dynamic Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #3b82f6;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #8b5cf6;
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-elevated: #334155;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      background: var(--bg-card);
+      padding: 2rem;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      animation: pulse 2s infinite;
+    }
+
+    .ml-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .rule-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      position: relative;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 100px;
+      margin-top: 0.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    .search-results.active {
+      display: block;
+    }
+
+    .search-section {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-section:last-child {
+      border-bottom: none;
+    }
+
+    .search-section h4 {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .search-item {
+      padding: 0.75rem;
+      background: var(--bg-elevated);
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .search-item:hover {
+      background: var(--border);
+      transform: translateX(4px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .stat-icon.primary { background: rgba(16, 185, 129, 0.1); color: var(--primary); }
+    .stat-icon.secondary { background: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+    .stat-icon.danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+    .stat-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+    .stat-icon.info { background: rgba(139, 92, 246, 0.1); color: var(--info); }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      color: var(--text-dim);
+      font-size: 0.875rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: 0.5rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .slots-container {
+      margin-top: 1rem;
+    }
+
+    .floor-section {
+      margin-bottom: 2rem;
+    }
+
+    .floor-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+    }
+
+    .floor-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .floor-stats {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .slot {
+      background: var(--bg-elevated);
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slot::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: currentColor;
+      opacity: 0.3;
+    }
+
+    .slot:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .slot.available {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .slot.available:hover {
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .slot.occupied {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .slot.occupied:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .slot-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .slot-type {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 0.5rem;
+    }
+
+    .slot-info {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.5rem;
+    }
+
+    .slot-price {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      color: var(--warning);
+    }
+
+    .form-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+    }
+
+    .input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary) 0%, #2563eb 100%);
+      color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-info {
+      background: linear-gradient(135deg, var(--info) 0%, #7c3aed 100%);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+      color: white;
+    }
+
+    .ai-recommendation {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      color: white;
+    }
+
+    .recommendation-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .recommendation-content {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .recommendation-list {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .recommendation-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .confidence-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+      transition: width 0.5s;
+    }
+
+    .reasons-list {
+      list-style: none;
+      margin-top: 1rem;
+    }
+
+    .reasons-list li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .reasons-list li:last-child {
+      border-bottom: none;
+    }
+
+    .ml-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      margin-top: 1rem;
+    }
+
+    .ml-indicator.active {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .ml-indicator.inactive {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:hover {
+      background: var(--bg-elevated);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+    .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+    .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+    .badge-info { background: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 1100;
+      animation: slideIn 0.3s;
+      min-width: 300px;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.info { border-left: 4px solid var(--secondary); }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-dim);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .divider {
+      margin: 1.5rem 0;
+      text-align: center;
+      color: var(--text-dim);
+      position: relative;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 45%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .quick-action {
+      background: var(--bg-elevated);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .radio-option {
+      flex: 1;
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .radio-option:hover {
+      border-color: var(--primary);
+    }
+
+    .radio-option.active {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .radio-option input[type="radio"] {
+      display: none;
+    }
+
+    .info-box {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid var(--secondary);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    .success-box {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 4px solid var(--success);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+
+      .modal-content {
+        padding: 1.5rem;
+      }
+
+      .nav-tabs {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <div>
+          <h1>
+            <i class="fas fa-parking"></i>
+            Smart Parking System
+          </h1>
+          <p style="color: var(--text-dim); margin-top: 0.5rem;">
+            👨‍💻 Developed by <strong>Saurabh R</strong> & <strong>Syed Abdul Hameed</strong>
+          </p>
+        </div>
+        <div class="header-badges">
+          <div class="ai-badge">
+            <i class="fas fa-brain"></i>
+            AI-Powered
+          </div>
+          <div class="ml-badge" id="mlStatusBadge" style="display: none;">
+            <i class="fas fa-robot"></i>
+            <span id="mlStatusText">ML Active</span>
+          </div>
+          <div class="rule-badge" id="ruleStatusBadge" style="display: none;">
+            <i class="fas fa-code"></i>
+            <span id="ruleStatusText">Rule-based</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by number plate, car brand, owner name, slot number...">
+        <button class="btn btn-secondary" onclick="performSearch()">
+          <i class="fas fa-search"></i>
+          Search
+        </button>
+        
+        <!-- Search Results Dropdown -->
+        <div id="searchResults" class="search-results"></div>
+      </div>
+    </header>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card" onclick="switchMainTab('parking')">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="totalSlots">0</div>
+            <div class="stat-label">Total Slots</div>
+          </div>
+          <div class="stat-icon primary">
+            <i class="fas fa-square-parking"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="switchMainTab('parking')">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="availableSlots">0</div>
+            <div class="stat-label">Available</div>
+          </div>
+          <div class="stat-icon secondary">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="switchMainTab('current')">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="occupiedSlots">0</div>
+            <div class="stat-label">Occupied</div>
+          </div>
+          <div class="stat-icon danger">
+            <i class="fas fa-car"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="occupancyRate">0%</div>
+            <div class="stat-label">Occupancy</div>
+          </div>
+          <div class="stat-icon warning">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="switchMainTab('analytics')">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="todayRevenue">₹0</div>
+            <div class="stat-label">Today's Revenue</div>
+          </div>
+          <div class="stat-icon info">
+            <i class="fas fa-rupee-sign"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card" onclick="switchMainTab('analytics')">
+        <div class="stat-header">
+          <div>
+            <div class="stat-value" id="totalRevenue">₹0</div>
+            <div class="stat-label">Total Revenue</div>
+          </div>
+          <div class="stat-icon success">
+            <i class="fas fa-money-bill-wave"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchMainTab('parking')">
+        <i class="fas fa-map-marked-alt"></i> Parking Slots
+      </button>
+      <button class="nav-tab" onclick="switchMainTab('checkin')">
+        <i class="fas fa-sign-in-alt"></i> Check-In
+      </button>
+      <button class="nav-tab" onclick="switchMainTab('checkout')">
+        <i class="fas fa-sign-out-alt"></i> Check-Out
+      </button>
+      <button class="nav-tab" onclick="switchMainTab('current')">
+        <i class="fas fa-car-side"></i> Current Parking
+      </button>
+      <button class="nav-tab" onclick="switchMainTab('analytics')">
+        <i class="fas fa-chart-line"></i> Analytics
+      </button>
+      <button class="nav-tab" onclick="switchMainTab('management')">
+        <i class="fas fa-cog"></i> Management
+      </button>
+    </div>
+
+    <!-- PARKING SLOTS TAB -->
+    <div id="parking-tab" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-map-marked-alt"></i>
+            Parking Slots
+          </h2>
+          <div class="filter-group">
+            <select id="floorFilter" class="filter-select" onchange="loadSlots()">
+              <option value="">All Floors</option>
+              <option value="1">Floor 1</option>
+              <option value="2">Floor 2</option>
+              <option value="3">Floor 3</option>
+            </select>
+            <select id="typeFilter" class="filter-select" onchange="loadSlots()">
+              <option value="">All Types</option>
+              <option value="Compact">Compact</option>
+              <option value="Large">Large</option>
+              <option value="EV">EV</option>
+              <option value="Handicapped">Handicapped</option>
+            </select>
+            <select id="statusFilter" class="filter-select" onchange="loadSlots()">
+              <option value="">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+            </select>
+            <button class="btn btn-secondary" onclick="loadSlots()">
+              <i class="fas fa-sync-alt"></i>
+              Refresh
+            </button>
+          </div>
+        </div>
+        <p style="color: var(--text-dim); margin-bottom: 1rem; font-size: 0.875rem;">
+          <i class="fas fa-info-circle"></i>
+          Click available slots (green) to check in, occupied slots (red) to checkout
+        </p>
+        <div id="slotsContainer" class="slots-container"></div>
+      </div>
+    </div>
+
+    <!-- CHECK-IN TAB -->
+    <div id="checkin-tab" class="tab-content">
+      <div class="main-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-car-side"></i>
+              Vehicle Check-In
+            </h2>
+          </div>
+
+          <!-- Quick Register & Park -->
+          <div class="info-box">
+            <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem;">
+              <i class="fas fa-bolt"></i> Quick Register & Park
+            </h3>
+            <p style="font-size: 0.875rem; margin: 0; opacity: 0.9;">
+              New customer? Register and get AI recommendation instantly!
+            </p>
+          </div>
+
+          <div class="form-section">
+            <div class="form-group">
+              <div class="input-wrapper">
+                <i class="fas fa-id-card input-icon"></i>
+                <input type="text" id="quickPlate" class="input" placeholder="Number Plate (e.g., KA01XY9999)" style="text-transform: uppercase;" onblur="checkCarExists(this.value)">
+              </div>
+              
+              <div id="existingCarInfo" style="display: none;" class="success-box">
+                <strong>✅ Car Found!</strong>
+                <div id="existingCarDetails" style="margin-top: 0.5rem;"></div>
+              </div>
+
+              <div id="newCarForm" style="display: none;">
+                <div class="input-wrapper" style="margin-top: 1rem;">
+                  <i class="fas fa-car input-icon"></i>
+                  <select id="quickVehicleType" class="input" style="padding-left: 2.5rem;">
+                    <option value="Sedan">Sedan</option>
+                    <option value="SUV">SUV</option>
+                    <option value="Hatchback">Hatchback</option>
+                    <option value="EV">Electric Vehicle (EV)</option>
+                    <option value="Motorcycle">Motorcycle</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="input-wrapper" style="margin-top: 0.75rem;">
+                  <i class="fas fa-user input-icon"></i>
+                  <input type="text" id="quickOwnerName" class="input" placeholder="Owner Name (Guest User)">
+                </div>
+                <div class="input-wrapper" style="margin-top: 0.75rem;">
+                  <i class="fas fa-phone input-icon"></i>
+                  <input type="tel" id="quickContact" class="input" placeholder="Contact Number">
+                </div>
+              </div>
+
+              <button class="btn btn-primary" onclick="quickRegisterAndPark()" id="quickParkBtn" style="margin-top: 1rem;">
+                <i class="fas fa-bolt"></i>
+                Quick Register & Get Recommendation
+              </button>
+            </div>
+          </div>
+
+          <div class="divider">OR</div>
+
+          <!-- AI Recommendation for Existing Cars -->
+          <div class="form-section">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">
+              <i class="fas fa-robot"></i> AI Recommendation (Existing Car)
+            </h3>
+            <div class="form-group">
+              <div class="input-wrapper">
+                <i class="fas fa-car input-icon"></i>
+                <input type="number" id="aiCarId" class="input" placeholder="Enter Car ID">
+              </div>
+              <button class="btn btn-info" onclick="getAIRecommendation()">
+                <i class="fas fa-brain"></i>
+                Get AI Recommendation
+              </button>
+            </div>
+          </div>
+
+          <div id="aiRecommendation" style="display: none;"></div>
+
+          <div class="divider">OR</div>
+
+          <!-- Manual Check-In -->
+          <div class="form-section">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Manual Check-In</h3>
+            <div class="form-group">
+              <div class="input-wrapper">
+                <i class="fas fa-car input-icon"></i>
+                <input type="number" id="manualCarId" class="input" placeholder="Car ID">
+              </div>
+              <div class="input-wrapper">
+                <i class="fas fa-parking input-icon"></i>
+                <input type="number" id="manualSlotId" class="input" placeholder="Slot ID">
+              </div>
+              <button class="btn btn-primary" onclick="manualCheckIn()">
+                <i class="fas fa-check"></i>
+                Check In
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <i class="fas fa-list"></i>
+                Recent Cars
+              </h2>
+            </div>
+            <div id="carsList" style="max-height: 500px; overflow-y: auto;">
+              <p style="color: var(--text-dim); text-align: center;">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECK-OUT TAB -->
+    <div id="checkout-tab" class="tab-content">
+      <div class="main-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-sign-out-alt"></i>
+              Quick Checkout
+            </h2>
+          </div>
+
+          <div class="form-section">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Checkout by Number Plate</h3>
+            <div class="form-group">
+              <div class="input-wrapper">
+                <i class="fas fa-id-card input-icon"></i>
+                <input type="text" id="checkoutPlate" class="input" placeholder="Enter Number Plate (e.g., KA01AB1234)" style="text-transform: uppercase;">
+              </div>
+              <button class="btn btn-danger" onclick="checkoutByPlate()">
+                <i class="fas fa-times-circle"></i>
+                Checkout by Plate
+              </button>
+            </div>
+          </div>
+
+          <div class="divider">OR</div>
+
+          <div class="form-section">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">Checkout by Record ID</h3>
+            <div class="form-group">
+              <div class="input-wrapper">
+                <i class="fas fa-hashtag input-icon"></i>
+                <input type="number" id="recordId" class="input" placeholder="Record ID">
+              </div>
+              <button class="btn btn-danger" onclick="checkOut()">
+                <i class="fas fa-times"></i>
+                Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-info-circle"></i>
+              Checkout Guide
+            </h2>
+          </div>
+          <div style="color: var(--text-dim); line-height: 1.8;">
+            <p style="margin-bottom: 1rem;"><strong>Quick Checkout:</strong></p>
+            <ul style="list-style: none; padding-left: 0;">
+              <li style="margin-bottom: 0.5rem;">✅ Enter car's number plate</li>
+              <li style="margin-bottom: 0.5rem;">✅ Click "Checkout by Plate"</li>
+              <li style="margin-bottom: 0.5rem;">✅ System auto-calculates charges</li>
+            </ul>
+            <p style="margin: 1.5rem 0 1rem;"><strong>Alternative:</strong></p>
+            <ul style="list-style: none; padding-left: 0;">
+              <li style="margin-bottom: 0.5rem;">📋 Use Record ID from parking record</li>
+              <li style="margin-bottom: 0.5rem;">📋 Find it in Current Parking tab</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENT PARKING TAB -->
+    <div id="current-tab" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-car-side"></i>
+            Currently Parked Vehicles
+          </h2>
+          <button class="btn btn-secondary" onclick="loadCurrentParking()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table id="currentParkingTable">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Slot</th>
+                <th>Number Plate</th>
+                <th>Car</th>
+                <th>Owner</th>
+                <th>Contact</th>
+                <th>Check-In</th>
+                <th>Duration</th>
+                <th>Current Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="currentParkingBody">
+              <tr>
+                <td colspan="10" style="text-align: center; color: var(--text-dim);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="analytics-tab" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-chart-line"></i>
+            Analytics Dashboard
+          </h2>
+          <button class="btn btn-secondary" onclick="loadAnalytics()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+          </button>
+        </div>
+
+        <div id="analyticsContent">
+          <p style="color: var(--text-dim); text-align: center;">Loading analytics...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGEMENT TAB -->
+    <div id="management-tab" class="tab-content">
+      <div class="stats-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-users"></i>
+              Owners
+            </h2>
+          </div>
+          <div id="ownersCount" style="font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;">-</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-car"></i>
+              Registered Cars
+            </h2>
+          </div>
+          <div id="carsCount" style="font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;">-</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <i class="fas fa-history"></i>
+              Total Records
+            </h2>
+          </div>
+          <div id="recordsCount" style="font-size: 2rem; font-weight: 700; text-align: center; padding: 2rem;">-</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-clock-rotate-left"></i>
+            Recent Parking History
+          </h2>
+        </div>
+        <div class="table-container">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Slot</th>
+                <th>Number Plate</th>
+                <th>Car</th>
+                <th>Owner</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Duration</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-dim);">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:5000';
+    let currentRecommendation = null;
+    let mlStatus = {
+      duration: false,
+      slot: false,
+      occupancy: false
+    };
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      checkMLStatus();
+      loadStats();
+      loadSlots();
+      loadCars();
+      loadCurrentParking();
+      loadManagementData();
+      
+      // Auto-refresh every 30 seconds
+      setInterval(() => {
+        loadStats();
+        loadSlots();
+        loadCurrentParking();
+      }, 30000);
+
+      // Close search results when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-bar')) {
+          document.getElementById('searchResults').classList.remove('active');
+        }
+      });
+    });
+
+    // Check ML Status
+    async function checkMLStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/`);
+        const data = await res.json();
+        
+        if (data.ml_status) {
+          mlStatus.duration = data.ml_status.duration_prediction.includes('ML');
+          mlStatus.slot = data.ml_status.slot_recommendation.includes('ML');
+          mlStatus.occupancy = data.ml_status.occupancy_prediction.includes('ML');
+          
+          const allML = mlStatus.duration && mlStatus.slot && mlStatus.occupancy;
+          
+          if (allML) {
+            document.getElementById('mlStatusBadge').style.display = 'flex';
+            document.getElementById('mlStatusText').textContent = 'ML Active';
+          } else {
+            document.getElementById('ruleStatusBadge').style.display = 'flex';
+            const mlCount = Object.values(mlStatus).filter(v => v).length;
+            document.getElementById('ruleStatusText').textContent = `${mlCount}/3 ML Active`;
+          }
+        }
+      } catch (err) {
+        console.error('ML status check failed:', err);
+      }
+    }
+
+    // NEW: Check if car exists
+    async function checkCarExists(plate) {
+      if (!plate || plate.length < 6) {
+        document.getElementById('existingCarInfo').style.display = 'none';
+        document.getElementById('newCarForm').style.display = 'none';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/check-car-exists?plate=${encodeURIComponent(plate)}`);
+        const data = await res.json();
+
+        if (data.exists) {
+          document.getElementById('existingCarInfo').style.display = 'block';
+          document.getElementById('newCarForm').style.display = 'none';
+          document.getElementById('existingCarDetails').innerHTML = `
+            <strong>${data.car.Brand} ${data.car.Model}</strong> (${data.car.VehicleType})<br>
+            Owner: ${data.car.OwnerName || 'Guest'} | Contact: ${data.car.ContactNo || 'N/A'}<br>
+            <small>${data.car.IsGuest ? '👤 Guest Registration' : '✅ Registered User'}</small>
+          `;
+          document.getElementById('quickParkBtn').innerHTML = '<i class="fas fa-bolt"></i> Get AI Recommendation';
+        } else {
+          document.getElementById('existingCarInfo').style.display = 'none';
+          document.getElementById('newCarForm').style.display = 'block';
+          document.getElementById('quickParkBtn').innerHTML = '<i class="fas fa-bolt"></i> Register & Get Recommendation';
+        }
+      } catch (err) {
+        console.error('Check car error:', err);
+      }
+    }
+
+    // NEW: Quick Register and Park
+    async function quickRegisterAndPark() {
+      const plate = document.getElementById('quickPlate').value.trim().toUpperCase();
+      
+      if (!plate) {
+        showToast('Please enter number plate', 'error');
+        return;
+      }
+
+      const btn = event.target;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> Processing...';
+
+      try {
+        // Check if car exists first
+        const checkRes = await fetch(`${API_BASE}/check-car-exists?plate=${encodeURIComponent(plate)}`);
+        const checkData = await checkRes.json();
+
+        let carId;
+
+        if (checkData.exists) {
+          // Car exists, get recommendation directly
+          carId = checkData.car.CarID;
+        } else {
+          // New car, register it
+          const vehicleType = document.getElementById('quickVehicleType').value;
+          const ownerName = document.getElementById('quickOwnerName').value || 'Guest User';
+          const contact = document.getElementById('quickContact').value || '0000000000';
+
+          const registerRes = await fetch(`${API_BASE}/register-car`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              number_plate: plate,
+              vehicle_type: vehicleType,
+              owner_name: ownerName,
+              contact: contact,
+              is_guest: true
+            })
+          });
+
+          const registerData = await registerRes.json();
+
+          if (!registerData.success) {
+            showToast(registerData.error || 'Registration failed', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Register & Get Recommendation';
+            return;
+          }
+
+          carId = registerData.car_id;
+          showToast(`✅ Car ${plate} registered successfully!`, 'success');
+        }
+
+        // Get AI recommendation
+        const recRes = await fetch(`${API_BASE}/recommend/${carId}`);
+        const recData = await recRes.json();
+
+        if (recData.error) {
+          showToast(recData.error, 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Register & Get Recommendation';
+          return;
+        }
+
+        currentRecommendation = recData;
+        displayRecommendation(recData);
+        
+        // Clear form
+        document.getElementById('quickPlate').value = '';
+        document.getElementById('existingCarInfo').style.display = 'none';
+        document.getElementById('newCarForm').style.display = 'none';
+
+      } catch (err) {
+        console.error('Quick register error:', err);
+        showToast('Failed to process request', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bolt"></i> Quick Register & Get Recommendation';
+      }
+    }
+
+    // NEW: Improved Search
+    async function performSearch() {
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query || query.length < 2) {
+        showToast('Enter at least 2 characters', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        
+        if (!data.success) {
+          showToast('Search failed', 'error');
+          return;
+        }
+
+        displaySearchResults(data.results);
+        
+      } catch (err) {
+        console.error('Search error:', err);
+        showToast('Search failed', 'error');
+      }
+    }
+
+    function displaySearchResults(results) {
+      const container = document.getElementById('searchResults');
+      let html = '';
+
+      // Cars
+      if (results.cars && results.cars.length > 0) {
+        html += '<div class="search-section">';
+        html += '<h4><i class="fas fa-car"></i> Cars (' + results.cars.length + ')</h4>';
+        results.cars.forEach(car => {
+          html += `
+            <div class="search-item" onclick="selectCarFromSearch(${car.CarID}, '${car.NumberPlate}')">
+              <strong>${car.NumberPlate}</strong> - ${car.Brand} ${car.Model}<br>
+              <small>${car.VehicleType} | Owner: ${car.OwnerName || 'N/A'} | ${car.ContactNo || 'N/A'}</small>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+
+      // Active Parking
+      if (results.active_parking && results.active_parking.length > 0) {
+        html += '<div class="search-section">';
+        html += '<h4><i class="fas fa-parking"></i> Active Parking (' + results.active_parking.length + ')</h4>';
+        results.active_parking.forEach(p => {
+          html += `
+            <div class="search-item" onclick="quickCheckout(${p.RecordID}, '${p.NumberPlate}')">
+              <strong>${p.NumberPlate}</strong> at Slot ${p.SlotNo}<br>
+              <small>${p.Brand} ${p.Model} | Owner: ${p.OwnerName}</small>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+
+      // Slots
+      if (results.slots && results.slots.length > 0) {
+        html += '<div class="search-section">';
+        html += '<h4><i class="fas fa-square-parking"></i> Slots (' + results.slots.length + ')</h4>';
+        results.slots.forEach(slot => {
+          html += `
+            <div class="search-item">
+              <strong>Slot ${slot.SlotNo}</strong> - ${slot.SlotType}<br>
+              <small>Floor ${slot.Floor}, Zone ${slot.Zone} | ${slot.Status} | ₹${slot.PricePerHour}/hr</small>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+
+      if (html === '') {
+        html = '<div class="search-section"><p style="color: var(--text-dim); text-align: center; padding: 2rem;">No results found</p></div>';
+      }
+
+      container.innerHTML = html;
+      container.classList.add('active');
+    }
+
+    function selectCarFromSearch(carId, plate) {
+      document.getElementById('searchResults').classList.remove('active');
+      document.getElementById('aiCarId').value = carId;
+      switchMainTab('checkin');
+      showToast(`Selected: ${plate} (Car ID: ${carId})`, 'info');
+    }
+
+    // Switch Main Tabs
+    function switchMainTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`${tabName}-tab`).classList.add('active');
+
+      if (tabName === 'current') {
+        loadCurrentParking();
+      } else if (tabName === 'analytics') {
+        loadAnalytics();
+      } else if (tabName === 'management') {
+        loadManagementData();
+      } else if (tabName === 'checkin') {
+        loadCars();
+      }
+    }
+
+    // Load Statistics
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/stats`);
+        const stats = await res.json();
+        
+        document.getElementById('totalSlots').textContent = stats.total_slots || 0;
+        document.getElementById('availableSlots').textContent = stats.available_slots || 0;
+        document.getElementById('occupiedSlots').textContent = stats.occupied_slots || 0;
+        document.getElementById('occupancyRate').textContent = (stats.occupancy_rate || 0) + '%';
+        document.getElementById('todayRevenue').textContent = '₹' + (stats.today_revenue || 0).toFixed(0);
+        document.getElementById('totalRevenue').textContent = '₹' + (stats.total_revenue || 0).toFixed(0);
+      } catch (err) {
+        console.error('Error loading stats:', err);
+      }
+    }
+
+    // Load Slots with Filters
+    async function loadSlots() {
+      const floor = document.getElementById('floorFilter')?.value || '';
+      const type = document.getElementById('typeFilter')?.value || '';
+      const status = document.getElementById('statusFilter')?.value || '';
+      
+      try {
+        const params = new URLSearchParams();
+        if (floor) params.append('floor', floor);
+        if (type) params.append('type', type);
+        if (status) params.append('status', status);
+        
+        const res = await fetch(`${API_BASE}/slots?${params}`);
+        const data = await res.json();
+        
+        if (!data.success) {
+          showToast('Error loading slots', 'error');
+          return;
+        }
+
+        const slots = data.slots;
+        const container = document.getElementById('slotsContainer');
+        
+        if (slots.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No slots found</p></div>';
+          return;
+        }
+
+        const floorGroups = {};
+        slots.forEach(slot => {
+          const floor = slot.Floor || 1;
+          if (!floorGroups[floor]) floorGroups[floor] = [];
+          floorGroups[floor].push(slot);
+        });
+
+        let html = '';
+        Object.keys(floorGroups).sort().forEach(floor => {
+          const floorSlots = floorGroups[floor];
+          const available = floorSlots.filter(s => s.Status === 'Available').length;
+          
+          html += `
+            <div class="floor-section">
+              <div class="floor-header">
+                <span class="floor-title"><i class="fas fa-building"></i> Floor ${floor}</span>
+                <span class="floor-stats">${available}/${floorSlots.length} Available</span>
+              </div>
+              <div class="slots-grid">
+                ${floorSlots.map(slot => renderSlot(slot)).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to load slots', 'error');
+      }
+    }
+
+    function renderSlot(slot) {
+      const status = slot.Status.toLowerCase();
+      return `
+        <div class="slot ${status}" onclick="handleSlotClick(${slot.SlotID}, '${slot.Status}', ${slot.RecordID || 'null'}, '${slot.SlotNo}')">
+          <div class="slot-number">${slot.SlotNo}</div>
+          <div class="slot-type">${slot.SlotType}</div>
+          ${slot.Status === 'Occupied' ? `
+            <div class="slot-info">
+              <strong>${slot.Brand} ${slot.Model}</strong><br>
+              ${slot.NumberPlate}<br>
+              <small>${slot.CurrentDuration || ''}</small>
+            </div>
+            <div class="slot-price">₹${slot.CurrentAmount || 0}</div>
+          ` : `
+            <div class="slot-info">Available</div>
+            <div class="slot-price">₹${slot.PricePerHour}/hr</div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleSlotClick(slotId, status, recordId, slotNo) {
+      if (status === 'Available') {
+        const carId = document.getElementById('aiCarId')?.value || document.getElementById('manualCarId')?.value;
+        if (carId) {
+          quickCheckIn(carId, slotId, slotNo);
+        } else {
+          showToast('Enter Car ID first in Check-In tab', 'info');
+          switchMainTab('checkin');
+          document.getElementById('manualSlotId').value = slotId;
+        }
+      } else {
+        document.getElementById('recordId').value = recordId;
+        switchMainTab('checkout');
+        showToast(`Record ID ${recordId} filled for checkout`, 'info');
+      }
+    }
+
+    // AI Recommendation
+    async function getAIRecommendation() {
+      const carId = document.getElementById('aiCarId').value;
+      if (!carId) {
+        showToast('Please enter Car ID', 'error');
+        return;
+      }
+
+      const btn = event.target;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> Analyzing...';
+
+      try {
+        const res = await fetch(`${API_BASE}/recommend/${carId}`);
+        const data = await res.json();
+
+        if (data.error) {
+          showToast(data.error, 'error');
+          return;
+        }
+
+        currentRecommendation = data;
+        displayRecommendation(data);
+      } catch (err) {
+        showToast('Failed to get recommendation', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-brain"></i> Get AI Recommendation';
+      }
+    }
+
+    function displayRecommendation(data) {
+      const container = document.getElementById('aiRecommendation');
+      const best = data.best_slot;
+      
+      const mlBadge = data.ml_powered 
+        ? '<span style="background: #10b981; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; margin-left: 0.5rem;">🤖 ML Model</span>'
+        : '<span style="background: #f59e0b; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; margin-left: 0.5rem;">📋 Rule-based</span>';
+
+      let html = `
+        <div class="ai-recommendation">
+          <div class="recommendation-header">
+            <i class="fas fa-robot" style="font-size: 2rem;"></i>
+            <div style="flex: 1;">
+              <h3 style="margin: 0; display: flex; align-items: center; flex-wrap: wrap;">
+                AI Recommendation
+                ${mlBadge}
+              </h3>
+              <p style="margin: 0.5rem 0 0 0; opacity: 0.9; font-size: 0.875rem;">
+                ${data.car_info.brand} ${data.car_info.model} (${data.car_info.plate})
+              </p>
+              <p style="margin: 0.25rem 0 0 0; opacity: 0.8; font-size: 0.75rem;">
+                ${data.model_type || 'Advanced AI System'}
+              </p>
+            </div>
+          </div>
+          
+          <div class="recommendation-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <div>
+                <div style="font-size: 2rem; font-weight: 700;">Slot ${best.slot_no}</div>
+                <div style="opacity: 0.9;">${best.slot_type} • Floor ${best.floor} • Zone ${best.zone}</div>
+                <div style="opacity: 0.8; font-size: 0.875rem; margin-top: 0.25rem;">₹${best.price_per_hour}/hr</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 1.5rem; font-weight: 700;">${best.confidence}%</div>
+                <div style="opacity: 0.9; font-size: 0.875rem;">Match</div>
+              </div>
+            </div>
+            
+            <div class="confidence-bar">
+              <div class="confidence-fill" style="width: ${best.confidence}%"></div>
+            </div>
+
+            <ul class="reasons-list">
+              ${best.reasons.map(r => `<li><i class="fas fa-check-circle"></i> ${r}</li>`).join('')}
+            </ul>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 1rem; background: white; color: #6366f1;" 
+                    onclick="checkInToRecommended(${best.slot_id}, '${best.slot_no}')">
+              <i class="fas fa-check-circle"></i>
+              Check In to Slot ${best.slot_no}
+            </button>
+
+            <div class="ml-indicator ${data.ml_powered ? 'active' : 'inactive'}">
+              <i class="fas fa-${data.ml_powered ? 'robot' : 'code'}"></i>
+              <span>Powered by: ${data.ml_powered ? 'Machine Learning Model' : 'Rule-based Algorithm'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (data.recommendations.length > 1) {
+        html += `
+          <div style="margin-top: 1rem;">
+            <h4 style="margin-bottom: 1rem; color: white;">Alternative Options:</h4>
+            <div class="recommendation-list">
+              ${data.recommendations.slice(1, 4).map(rec => `
+                <div class="recommendation-item">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                      <strong>Slot ${rec.slot_no}</strong> - ${rec.slot_type} (Floor ${rec.floor}, Zone ${rec.zone})
+                      <div style="font-size: 0.875rem; opacity: 0.8; margin-top: 0.25rem;">
+                        ${rec.reasons[0] || 'Good option'} • ₹${rec.price_per_hour}/hr
+                      </div>
+                      <span style="font-size: 0.75rem; opacity: 0.7;">${rec.method === 'ML' ? '🤖 ML' : '📋 Rules'}</span>
+                    </div>
+                    <div>
+                      <div style="font-weight: 700;">${rec.confidence}%</div>
+                      <button class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;" 
+                              onclick="quickCheckIn(${data.car_info.car_id}, ${rec.slot_id}, '${rec.slot_no}')">
+                        Select
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      container.style.display = 'block';
+    }
+
+    async function checkInToRecommended(slotId, slotNo) {
+      const carId = document.getElementById('aiCarId').value || (currentRecommendation && currentRecommendation.car_info.car_id);
+      await quickCheckIn(carId, slotId, slotNo);
+    }
+
+    // Check-In Functions
+    async function manualCheckIn() {
+      const carId = document.getElementById('manualCarId').value;
+      const slotId = document.getElementById('manualSlotId').value;
+
+      if (!carId || !slotId) {
+        showToast('Enter both Car ID and Slot ID', 'error');
+        return;
+      }
+
+      await performCheckIn(carId, slotId);
+    }
+
+    async function quickCheckIn(carId, slotId, slotNo) {
+      const confirmed = confirm(`Check in Car ID ${carId} to Slot ${slotNo}?`);
+      if (confirmed) {
+        await performCheckIn(carId, slotId);
+      }
+    }
+
+    async function performCheckIn(carId, slotId) {
+      try {
+        const res = await fetch(`${API_BASE}/checkin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ car_id: carId, slot_id: slotId })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Check-in failed', 'error');
+          return;
+        }
+
+        let message = `✅ ${data.message}`;
+        if (data.predicted_duration) {
+          message += `\n⏱️ Expected duration: ${data.predicted_duration.formatted}`;
+          message += `\n${data.ml_powered ? '🤖 ML Prediction' : '📋 Historical Average'}`;
+        }
+
+        showToast(message, 'success');
+        
+        document.getElementById('aiCarId').value = '';
+        document.getElementById('manualCarId').value = '';
+        document.getElementById('manualSlotId').value = '';
+        document.getElementById('aiRecommendation').style.display = 'none';
+        currentRecommendation = null;
+        
+        await loadStats();
+        await loadSlots();
+        
+      } catch (err) {
+        console.error(err);
+        showToast('Check-in failed', 'error');
+      }
+    }
+
+    // Checkout Functions
+    async function checkOut() {
+      const recordId = document.getElementById('recordId').value;
+      
+      if (!recordId) {
+        showToast('Please enter Record ID', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ record_id: recordId })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Check-out failed', 'error');
+          return;
+        }
+
+        showToast(`✅ Checkout successful!\n💰 Amount: ₹${data.amount}\n⏱️ Duration: ${data.duration}`, 'success');
+        
+        document.getElementById('recordId').value = '';
+        await loadStats();
+        await loadSlots();
+        await loadCurrentParking();
+        
+      } catch (err) {
+        console.error(err);
+        showToast('Check-out failed', 'error');
+      }
+    }
+
+    async function checkoutByPlate() {
+      const plate = document.getElementById('checkoutPlate').value.trim().toUpperCase();
+      
+      if (!plate) {
+        showToast('Please enter number plate', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/checkout-by-plate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number_plate: plate })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showToast(data.error || 'Check-out failed', 'error');
+          return;
+        }
+
+        showToast(`✅ ${plate} checked out!\n💰 Amount: ₹${data.amount}\n⏱️ Duration: ${data.duration}`, 'success');
+        
+        document.getElementById('checkoutPlate').value = '';
+        await loadStats();
+        await loadSlots();
+        await loadCurrentParking();
+        
+      } catch (err) {
+        console.error(err);
+        showToast('Check-out failed', 'error');
+      }
+    }
+
+    // Load Current Parking
+    async function loadCurrentParking() {
+      try {
+        const res = await fetch(`${API_BASE}/current-parking`);
+        const data = await res.json();
+        
+        if (!data.success) {
+          showToast('Error loading current parking', 'error');
+          return;
+        }
+
+        const tbody = document.getElementById('currentParkingBody');
+        
+        if (data.parked_vehicles.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-dim);">No vehicles currently parked</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.parked_vehicles.map(v => `
+          <tr>
+            <td><strong>${v.RecordID}</strong></td>
+            <td><span class="badge badge-info">${v.SlotNo}</span></td>
+            <td><strong>${v.NumberPlate}</strong> ${v.IsGuest ? '<span class="badge badge-warning">Guest</span>' : ''}</td>
+            <td>${v.Brand} ${v.Model}</td>
+            <td>${v.OwnerName}</td>
+            <td>${v.ContactNo}</td>
+            <td>${new Date(v.CheckInTime).toLocaleString()}</td>
+            <td>${v.DurationFormatted}</td>
+            <td><strong style="color: var(--warning);">₹${v.CurrentAmount}</strong></td>
+            <td>
+              <button class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.875rem;" 
+                      onclick="quickCheckout(${v.RecordID}, '${v.NumberPlate}')">
+                <i class="fas fa-sign-out-alt"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function quickCheckout(recordId, plate) {
+      document.getElementById('recordId').value = recordId;
+      switchMainTab('checkout');
+      showToast(`Ready to checkout ${plate}`, 'info');
+    }
+
+    // Load Cars List
+    async function loadCars() {
+      try {
+        const res = await fetch(`${API_BASE}/cars`);
+        const data = await res.json();
+        
+        if (!data.success) return;
+
+        const container = document.getElementById('carsList');
+        container.innerHTML = data.cars.slice(0, 20).map(car => `
+          <div class="quick-action">
+            <div>
+              <strong>${car.NumberPlate}</strong> ${car.IsGuest ? '<span class="badge badge-warning">Guest</span>' : ''}<br>
+              <small style="color: var(--text-dim);">${car.Brand} ${car.Model} • ${car.OwnerName || 'Guest'}</small>
+            </div>
+            <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;" 
+                    onclick="document.getElementById('aiCarId').value='${car.CarID}'; getAIRecommendation();">
+              <i class="fas fa-brain"></i>
+            </button>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load Analytics
+    async function loadAnalytics() {
+      try {
+        const res = await fetch(`${API_BASE}/analytics`);
+        const data = await res.json();
+        
+        if (!data.success) return;
+
+        const analytics = data.analytics;
+        const container = document.getElementById('analyticsContent');
+
+        let html = `
+          <div class="stats-grid" style="margin-bottom: 2rem;">
+            <div class="stat-card">
+              <div class="stat-value">${analytics.today.active || 0}</div>
+              <div class="stat-label">Currently Active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${analytics.today.completed || 0}</div>
+              <div class="stat-label">Completed Today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">₹${analytics.today.revenue || 0}</div>
+              <div class="stat-label">Today's Revenue</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${analytics.avg_duration.formatted}</div>
+              <div class="stat-label">Avg Duration</div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 1rem;">Floor Distribution</h3>
+          <div class="stats-grid" style="margin-bottom: 2rem;">
+            ${analytics.floor_distribution.map(f => `
+              <div class="stat-card">
+                <div class="stat-label">Floor ${f.Floor}</div>
+                <div class="stat-value">${f.occupied}/${f.total}</div>
+                <div class="stat-label">Occupied</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <h3 style="margin-bottom: 1rem;">Most Used Slots</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Type</th>
+                  <th>Floor</th>
+                  <th>Zone</th>
+                  <th>Usage Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${analytics.most_used_slots.map(s => `
+                  <tr>
+                    <td><strong>${s.SlotNo}</strong></td>
+                    <td>${s.SlotType}</td>
+                    <td>Floor ${s.Floor}</td>
+                    <td>Zone ${s.Zone}</td>
+                    <td><span class="badge badge-success">${s.usage_count}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        container.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load Management Data
+    async function loadManagementData() {
+      try {
+        const statsRes = await fetch(`${API_BASE}/stats`);
+        const stats = await statsRes.json();
+        
+        const ownersRes = await fetch(`${API_BASE}/owners`);
+        const ownersData = await ownersRes.json();
+        
+        const carsRes = await fetch(`${API_BASE}/cars`);
+        const carsData = await carsRes.json();
+
+        document.getElementById('ownersCount').textContent = ownersData.owners?.length || 0;
+        document.getElementById('carsCount').textContent = carsData.cars?.length || 0;
+        document.getElementById('recordsCount').textContent = stats.total_records || 0;
+
+        const historyRes = await fetch(`${API_BASE}/parking-history?days=7`);
+        const historyData = await historyRes.json();
+        
+        const tbody = document.getElementById('historyBody');
+        if (historyData.history && historyData.history.length > 0) {
+          tbody.innerHTML = historyData.history.slice(0, 20).map(h => `
+            <tr>
+              <td>${h.RecordID}</td>
+              <td>${h.SlotNo}</td>
+              <td><strong>${h.NumberPlate}</strong></td>
+              <td>${h.Brand} ${h.Model}</td>
+              <td>${h.OwnerName}</td>
+              <td>${new Date(h.CheckInTime).toLocaleString()}</td>
+              <td>${new Date(h.CheckOutTime).toLocaleString()}</td>
+              <td>${h.Duration}</td>
+              <td><strong>₹${h.TotalAmount}</strong></td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-dim);">No history found</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Utility Functions
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      
+      let icon = 'fa-info-circle';
+      if (type === 'success') icon = 'fa-check-circle';
+      if (type === 'error') icon = 'fa-exclamation-circle';
+      
+      toast.innerHTML = `
+        <i class="fas ${icon}"></i>
+        <span style="white-space: pre-line;">${message}</span>
+      `;
+      
+      toast.className = `toast ${type}`;
+      toast.style.display = 'flex';
+      
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
